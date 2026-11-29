@@ -20,8 +20,7 @@ import numpy as np
 random = Random()
 
 
-weights = np.array([])
-activations = np.array([])
+
 # some constant
 LEARNING_RATE = 0.1
 class Neuron:
@@ -82,41 +81,46 @@ class Layer:
 
 
   def __init__(self, type: LayerType, neuron_count: int, previous_layer: Layer):
-    
-    
-    
     self.next_layer: Layer | None = None
     self.previous_layer = previous_layer
     self.type = type
+    self.neuron_count = neuron_count
 
-    self.neurons = [Neuron(self) for x in range(neuron_count)]
+    self.weights = np.random.rand(neuron_count, previous_layer.neuron_count) if previous_layer != None else None
+    self.neurons_a = np.zeros((neuron_count, 1))
+    self.neurons_biases = np.zeros((neuron_count, 1))
+    self.neurons_gradients = np.zeros((neuron_count, 1))
     
     
-
+    
+    
+  
   def forward(self):
-    if self.type != LayerType.HIDDEN_LAYER:
-      raise Exception('Cannot invoke forward pass on non hidden layer!')
+    if self.type != LayerType.HIDDEN_LAYER and self.type != LayerType.OUTPUT_LAYER:      
+      raise Exception('Cannot invoke forward pass on non hidden/output layer!')
     
-    for neuron in self.neurons:
-      neuron.forward()
+    self.neurons_a = np.add(np.dot(self.weights, self.previous_layer.neurons_a), self.neurons_biases)
+    for i, a in enumerate(self.neurons_a):
+      self.neurons_a[i] = self.hidden_activation_function(a)
+
+    # output data
+    if self.type == LayerType.OUTPUT_LAYER:
+      return self.neurons_a
+    
+    return self.next_layer.forward()
 
   def inputData(self, data: list[float]):
     if self.type != LayerType.INPUT_LAYER:
       raise Exception('Cannot invoke inputData on non Input layer')
     
-    for i, neuron in enumerate(self.neurons):
-      neuron.a = data[i]
-      
-
-  def outputData(self):
-    if self.type != LayerType.OUTPUT_LAYER:
-      raise Exception('Cannot invoke outputData on non Output layer')
+    for i, d in enumerate(data):
+      self.neurons_a[i] = d
     
-    for neuron in self.neurons:
-      neuron.forward()
-
-    return [x.a for x in self.neurons]
+    return self.next_layer.forward()
   
+  def hidden_activation_function(self, val):
+    return 1 / (1 + np.exp(-val))
+
 class DataSample:
 
   def __init__(self, image, label):
@@ -202,17 +206,19 @@ def runNetwork(sample: DataSample):
 
   # print('Starting forward pass...')
   # input data to network
-  inputLayer.inputData(inputData)
+  output = inputLayer.inputData(inputData)
   
 
-  # pass network forward
-  for hiddenLayer in hiddenLayers:
-    hiddenLayer.forward()
-    
-
-  # get output data
-  output = outputLayer.outputData()
   return output, desiredOutput, calculate_cost(output, desiredOutput)
+
+
+
+# Check if it runs
+for sample in trainData[:10]:
+  output, desiredOutput, cost = runNetwork(sample)
+  print(output)
+
+exit()
 
 # Train
 
