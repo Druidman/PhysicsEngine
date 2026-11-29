@@ -15,10 +15,13 @@ from random import Random
 import math
 import matplotlib.pyplot as plt
 
-
+import numpy as np
 
 random = Random()
 
+
+weights = np.array([])
+activations = np.array([])
 # some constant
 LEARNING_RATE = 0.1
 class Neuron:
