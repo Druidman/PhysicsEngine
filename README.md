@@ -29,7 +29,7 @@ Later this will be adapted to take character and world parameters as a input and
 #### Compile from source
 - clone repo
 - install glfw as you like xD
-- use this to build: `g++ main.cpp vendor/glad/glad.c shaders/*.cpp buffers/*.cpp -o main -lglfw -lGL -g`
+- use this to build: `g++ -std=c++20 main.cpp vendor/glad/glad.c shaders/*.cpp buffers/*.cpp -o main -lglfw -lGL -g`
 - run: `./main`
 ### Neural network
 Follow this steps:
