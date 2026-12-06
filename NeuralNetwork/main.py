@@ -90,6 +90,10 @@ class Layer:
     self.neurons_a = np.zeros((neuron_count, 1))
     self.neurons_biases = np.zeros((neuron_count, 1))
     self.neurons_gradients = np.zeros((neuron_count, 1))
+
+    # bias gradient is exactly the same as the neurons_gradients so just make a ref out of it
+    self.biases_gradients = self.neurons_gradients
+    self.weights_gradients = np.shape((neuron_count, previous_layer.neuron_count)) if previous_layer != None else None
     
     
     
@@ -121,6 +125,20 @@ class Layer:
   def hidden_activation_function(self, val):
     return 1 / (1 + np.exp(-val))
 
+  def calc_neuron_gradients(self):
+    if self.type == LayerType.OUTPUT_LAYER:
+      # short one
+      # A * (1-A) * 2 * (A - y)
+      self.neurons_gradients = self.neurons_a * (1-self.neurons_a) * 2 * (self.neurons_a - y)
+    elif self.type == LayerType.HIDDEN_LAYER:
+      # long one
+      # A * (1-A) * sum([n.connections[neuron] * n.gradient for n in nextLayer.neurons])
+
+      self.neurons_gradients = self.neurons_a * (1-self.neurons_a) * np.dot(self.next_layer.neurons_gradients, self.next_layer.weights.T)
+    else:
+      # just ignore it tbh
+      return
+
 class DataSample:
 
   def __init__(self, image, label):
@@ -132,24 +150,6 @@ def calculate_cost(output: list[float], desired_output: list[float]):
     raise Exception('Unmatched output and desired output formats')
 
   return sum([pow((output[i] - desired_output[i]), 2) for i in range(len(output))])
-
-def calc_last_layer_neuron_gradient(neuron: Neuron, y: float):
-  A = neuron.a
-  return A * (1-A) * 2 * (A - y)
-
-
-def calc_hidden_layer_neuron_gradient(neuron: Neuron):
-  A = neuron.a
-  nextLayer = neuron.current_layer.next_layer
-
-  if not nextLayer:
-    print('Called calc_hidden_layer_neuron_gradient on non hidden layer neuron (No next layer)')
-    exit()
-
-  # NOTE - optimization
-  # Super inefficient correct connection lookup
-
-  return A * (1-A) * sum([n.connections[neuron] * n.gradient for n in nextLayer.neurons])
 
 
 def calc_weight_gradient(fromNeuron: Neuron, toNeuron: Neuron):
