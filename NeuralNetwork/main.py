@@ -86,7 +86,7 @@ class Layer:
     self.type = type
     self.neuron_count = neuron_count
 
-    self.weights = np.random.rand(neuron_count, previous_layer.neuron_count) if previous_layer != None else None
+    self.weights =  np.random.uniform(low=-1, high=1, size=(neuron_count, previous_layer.neuron_count)) if previous_layer != None else None
     self.neurons_a = np.zeros((neuron_count, 1))
     self.neurons_biases = np.zeros((neuron_count, 1))
     self.neurons_gradients = np.zeros((neuron_count, 1))
@@ -125,19 +125,41 @@ class Layer:
   def hidden_activation_function(self, val):
     return 1 / (1 + np.exp(-val))
 
-  def calc_neuron_gradients(self):
+  def applyGradients(self,lr: float):
+    if self.type != LayerType.INPUT_LAYER:
+      self.weights -= self.weights_gradients * lr
+
+    self.neurons_biases -= self.neurons_gradients * lr
+
+    if self.previous_layer != None:
+      self.previous_layer.applyGradients(lr)
+    
+  def calc_neuron_gradients(self, y):
     if self.type == LayerType.OUTPUT_LAYER:
       # short one
       # A * (1-A) * 2 * (A - y)
-      self.neurons_gradients = self.neurons_a * (1-self.neurons_a) * 2 * (self.neurons_a - y)
-    elif self.type == LayerType.HIDDEN_LAYER:
+      self.neurons_gradients = self.neurons_a * (1-self.neurons_a) * 2 * (self.neurons_a - np.array(y).reshape(-1,1))
+    else:
       # long one
       # A * (1-A) * sum([n.connections[neuron] * n.gradient for n in nextLayer.neurons])
+      
+      self.neurons_gradients = self.neurons_a * (1-self.neurons_a) * np.dot(self.next_layer.weights.T, self.next_layer.neurons_gradients)
+   
 
-      self.neurons_gradients = self.neurons_a * (1-self.neurons_a) * np.dot(self.next_layer.neurons_gradients, self.next_layer.weights.T)
-    else:
-      # just ignore it tbh
+  def backpropagate(self, y):
+    if self.previous_layer == None:
       return
+    # calc neuron gradients
+    self.calc_neuron_gradients(y)
+
+    # calc weight gradients
+   
+    self.weights_gradients = np.outer(self.neurons_gradients, self.previous_layer.neurons_a)
+    # calc bias gradients
+    # the same as neuron skip
+
+    # go next (previous)
+    self.previous_layer.backpropagate(y)
 
 class DataSample:
 
@@ -208,23 +230,23 @@ def runNetwork(sample: DataSample):
   # input data to network
   output = inputLayer.inputData(inputData)
   
-
   return output, desiredOutput, calculate_cost(output, desiredOutput)
 
 
 
-# Check if it runs
-for sample in trainData[:10]:
-  output, desiredOutput, cost = runNetwork(sample)
-  print(output)
+# # Check if it runs
+# for sample in trainData[:10]:
+#   output, desiredOutput, cost = runNetwork(sample)
+#   print(output)
 
-exit()
+# exit()
 
-# Train
 
 print('Training the network...')
 graphData = []
 costSum = 0
+X = 1000
+# for i,sample in enumerate(trainData[:10000]):
 for i,sample in enumerate(trainData):
   # print(f'Starting training on sample: {i}')
   
@@ -234,58 +256,28 @@ for i,sample in enumerate(trainData):
   # learn
   # print('Starting backpropagation...')
   costSum += cost
-  if i%100 == 0:
-    avgCostForLast100 = costSum/100
-    graphData.append((avgCostForLast100, i))
-    print(f'Avg Cost for last 100 samples: {avgCostForLast100} after: {i} samples')
+  if i%X == 0:
+    avgCostForLastX = costSum/X
+    graphData.append((avgCostForLastX, i))
+    print(f'Avg Cost for last {X} samples: {avgCostForLastX} after: {i} samples')
     costSum = 0
 
   ## We have cost/loss so now we only need to compute gradients for each weight and bias with respect to the cost: dCost / (dW or dB)
 
   ## Just in case check lengths
-  if len(layers[-1].neurons) != len(desiredOutput):
+  if len(layers[-1].neurons_a) != len(desiredOutput):
     print('Desired output length does not match the size of the last layer')
     exit()
 
-  # Calculate gradients for each weight and bias
-  ## Format of: Neuron1 to Neuron2 => float
-  weightGradients: dict[(Neuron, Neuron), float] = {}
-  ## Format of: Neuron
-  biasGradients: dict[Neuron] = {}
-  ## Intentionaly skip input layer because there is nothing to compute
-  
-  for lInd in range(len(layers) -1, 0, -1):
-    for j,neuron in enumerate(layers[lInd].neurons):
-      # calc neuron gradient
-      if lInd == len(layers) - 1: # last layer
-        neuron.gradient = calc_last_layer_neuron_gradient(neuron, desiredOutput[j])
-      else: # hidden layer
-        neuron.gradient = calc_hidden_layer_neuron_gradient(neuron)
+  #backprop
 
-      # calc bias gradient
-      biasGradients[neuron] = calc_bias_gradient(neuron)
-
-      # calc weights gradient
-      for connKey in neuron.connections:
-        weightGradients[(connKey, neuron)] = calc_weight_gradient(connKey, neuron)
-
-  
-  # APPLY LEARNING
-  # print('Applying gradients...')
+  layers[-1].backpropagate(desiredOutput)
 
   # apply weight gradients
   ## minus because gradient refers to how function will increase and we want to decrease the cost so -
 
-  for weightGradientKey in weightGradients: 
-    
-    weightGradientKey[1].connections[weightGradientKey[0]] -= weightGradients[weightGradientKey] * LEARNING_RATE
-  
-  # apply bias gradients
-  for biasGradientKey in biasGradients:
-    
-    biasGradientKey.bias -= biasGradients[biasGradientKey] * LEARNING_RATE
+  layers[-1].applyGradients(LEARNING_RATE)
 
-  # print(f'Sample {i} done')
   
 
 # finished training so dump the network into a file
@@ -299,14 +291,46 @@ ax.plot(x, y)
 plt.show()
   
   
-# print('Testing the network...')
-# accuracy = 100
-# print([x.label for x in testData[2000:2010]])
-# for i,sample in enumerate(testData[:10]):
-#   output, desiredOutput, cost = runNetwork(sample)
-#   print(cost)
+print('Testing the network...')
+print('Calculating the accuracy...')
+accuracy = 0
+y_coords = []
+
+x_coords = list(range(1,len(testData)+1))
+score = 0
+for i,sample in enumerate(testData):
+  output, desiredOutput, cost = runNetwork(sample)
+  
+
+  correct_answer_index = 0
+  for j,x in enumerate(desiredOutput):
+    if x==1:
+      correct_answer_index=j
+      break;
 
 
+  curr_max = 0
+  curr_max_ind = 0
+  for j,x in enumerate(output):
+    if x > curr_max:
+      curr_max_ind = j
+      curr_max = x
+
+
+  if curr_max_ind == correct_answer_index:
+    accuracy+=1
+  score = 100 * (accuracy/(i+1))
+  y_coords.append(score)
+
+  
+print("Accuracy: ", score, " %")
+
+
+
+fig, ax = plt.subplots()
+ax.plot(x_coords, y_coords)
+plt.show()
+  
 
 
 
