@@ -105,10 +105,6 @@ class Layer:
       raise Exception('Cannot invoke forward pasn(ns on non hidden/output layer!')
     
     self.neurons_a = np.divide(1,1 + np.exp(np.negative(np.add(np.dot(self.weights, self.previous_layer.neurons_a), self.neurons_biases))))
-    
-    
-    for i, a in enumerate(self.neurons_a):
-      self.neurons_a[i] = self.hidden_activation_function(a)
 
     # output data
     if self.type == LayerType.OUTPUT_LAYER:
@@ -223,8 +219,9 @@ for i, layer in enumerate(layers):
 
 
 def runNetwork(sample: DataSample):
-  #normalize
-  inputData = [x/255 for x in list(sample.image.getdata())]
+
+  inputData = np.array(sample.image.getdata()) / 255
+
   # simple data making
   desiredOutput = [0,0,0,0,0,0,0,0,0,0]
   desiredOutput[sample.label] = 1
