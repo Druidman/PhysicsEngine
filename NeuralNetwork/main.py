@@ -1,4 +1,5 @@
 from __future__ import annotations
+import time
 
 # learn how to make neural networks starting from one with mnist db
 
@@ -22,7 +23,7 @@ random = Random()
 
 
 # some constant
-LEARNING_RATE = 0.1
+LEARNING_RATE = 0.25
 class Neuron:
 
   
@@ -101,9 +102,11 @@ class Layer:
   
   def forward(self):
     if self.type != LayerType.HIDDEN_LAYER and self.type != LayerType.OUTPUT_LAYER:      
-      raise Exception('Cannot invoke forward pass on non hidden/output layer!')
+      raise Exception('Cannot invoke forward pasn(ns on non hidden/output layer!')
     
-    self.neurons_a = np.add(np.dot(self.weights, self.previous_layer.neurons_a), self.neurons_biases)
+    self.neurons_a = np.divide(1,1 + np.exp(np.negative(np.add(np.dot(self.weights, self.previous_layer.neurons_a), self.neurons_biases))))
+    
+    
     for i, a in enumerate(self.neurons_a):
       self.neurons_a[i] = self.hidden_activation_function(a)
 
@@ -203,13 +206,13 @@ print('Finished parsing.')
 
 # create network
 inputNeuronCount = 28*28 # 28x28 image
-hiddenNeuronCount = 12 # just bc
+hiddenNeuronCount = 100 # just bc
 outputNeuronCount =  10 # 0-9
 
 inputLayer = Layer(LayerType.INPUT_LAYER, inputNeuronCount, None)
 
 hiddenLayers: list[Layer] = []
-for x in range(2):
+for x in range(1):
   hiddenLayers.append(Layer(LayerType.HIDDEN_LAYER, hiddenNeuronCount, hiddenLayers[-1] if len(hiddenLayers) > 0 else inputLayer))
 
 outputLayer = Layer(LayerType.OUTPUT_LAYER, outputNeuronCount, hiddenLayers[-1])
@@ -245,6 +248,7 @@ def runNetwork(sample: DataSample):
 print('Training the network...')
 graphData = []
 costSum = 0
+startTimeOfSingleSample = time.time()
 X = 1000
 # for i,sample in enumerate(trainData[:10000]):
 for i,sample in enumerate(trainData):
@@ -257,10 +261,12 @@ for i,sample in enumerate(trainData):
   # print('Starting backpropagation...')
   costSum += cost
   if i%X == 0:
+    timeForSample = (time.time() - startTimeOfSingleSample) * 1000
     avgCostForLastX = costSum/X
     graphData.append((avgCostForLastX, i))
-    print(f'Avg Cost for last {X} samples: {avgCostForLastX} after: {i} samples')
+    print(f'Avg Cost for last {X} samples: {avgCostForLastX} after: {i} samples in: {timeForSample}ms')
     costSum = 0
+    startTimeOfSingleSample = time.time()
 
   ## We have cost/loss so now we only need to compute gradients for each weight and bias with respect to the cost: dCost / (dW or dB)
 
