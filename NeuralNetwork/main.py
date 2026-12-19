@@ -48,27 +48,6 @@ class Neuron:
       for neuron in self.current_layer.previous_layer.neurons:
         
         self.connections[neuron] = random.uniform(-std, std)
-        
-
-    
-  # we define: 
-  # z = w*a.... + b
-  # a = sig(z)
-
-  def forward(self): 
-    self.z = self.bias
-
-    
-    for conn in self.connections:
-      
-      self.z += self.connections[conn] * conn.a
-   
-    self.a = self.sigmoid(self.z)
-
-
-  # activation func
-  def sigmoid(self, val):
-    return 1 / (1 + math.exp(-val))
 
 
 class LayerType:
