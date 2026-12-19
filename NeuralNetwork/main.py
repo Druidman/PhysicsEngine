@@ -95,8 +95,7 @@ class Layer:
     if self.type != LayerType.INPUT_LAYER:
       raise Exception('Cannot invoke inputData on non Input layer')
     
-    for i, d in enumerate(data):
-      self.neurons_a[i] = d
+    self.neurons_a = data
     
     return self.next_layer.forward()
   
@@ -148,8 +147,9 @@ class DataSample:
 def calculate_cost(output: list[float], desired_output: list[float]):
   if (len(output) != len(desired_output)):
     raise Exception('Unmatched output and desired output formats')
-
-  return sum([pow((output[i] - desired_output[i]), 2) for i in range(len(output))])
+  
+  return np.sum(np.pow(np.array(output) - np.array(desired_output).reshape(-1,1), 2))
+  
 
 
 def calc_weight_gradient(fromNeuron: Neuron, toNeuron: Neuron):
@@ -199,7 +199,7 @@ for i, layer in enumerate(layers):
 
 def runNetwork(sample: DataSample):
 
-  inputData = np.array(sample.image.getdata()) / 255
+  inputData = np.array(sample.image.getdata()).reshape(-1,1) / 255
 
   # simple data making
   desiredOutput = [0,0,0,0,0,0,0,0,0,0]
