@@ -1,6 +1,7 @@
 #pragma once
 #include "bufferBase.h"
-#include <span>
+// #include <span>
+
 template <typename T, GLenum target>
 class Buffer : public BufferBase {
   public:

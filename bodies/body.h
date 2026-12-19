@@ -3,15 +3,19 @@
 #include "vendor/glm/glm.hpp"
 #include "vendor/glm/vec2.hpp"
 
+
+struct BodyTransform {
+  glm::vec2 position;
+  float rotationRad;
+};
+
 class Body{
   // currently only rectangular bodies
 
   private:
     float width, height;
 
-    // used to move object around
-    glm::vec2 position = glm::vec2(0.0f, 0.0f);
-    float rotationRad = 0.0f;
+    BodyTransform transform;
 
     // vertices
     // 4 vertices
@@ -24,7 +28,9 @@ class Body{
     
     
   public:
-    Body(glm::vec2 position, float width, float height) : position(position), height(height), width(width) {
+    Body(glm::vec2 position, float width, float height) : height(height), width(width) {
+      transform.position = position;
+      transform.rotationRad = 0;
       this->vertices = generateBaseVertices();
       
     }
@@ -38,27 +44,27 @@ class Body{
     }
 
     inline glm::vec2 getPosition(){
-      return this->position;
+      return this->transform.position;
     }
 
 
     // transform
 
     inline void moveBy(glm::vec2 delta){
-      this->position += delta;
+      this->transform.position += delta;
     }
     inline void moveTo(glm::vec2 position){
-      this->position = position;
+      this->transform.position = position;
     }
 
     inline void rotateBy(float angleRad){
-      rotationRad += angleRad;
+      this->transform.rotationRad += angleRad;
     }
     inline void rotateTo(float angleRad){
-      rotationRad = angleRad;
+      this->transform.rotationRad = angleRad;
     }
   
     private:
-    std::array<float, 12> generateBaseVertices();
+      std::array<float, 12> generateBaseVertices();
     
 };

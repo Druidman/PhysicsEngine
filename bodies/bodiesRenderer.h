@@ -16,7 +16,7 @@ class BodiesRenderer {
     ArrayBuffer<float> vbo; // for object base vertices
     ElementBuffer ebo; // in what order to draw vertices
     DrawIndirectBuffer ibo; // gl_DrawId for each object (set of indices)
-    ShaderStorageBuffer<glm::vec2> ssbo; // for object transform, rotation
+    ShaderStorageBuffer<BodyTransform> ssbo; // for object transform, rotation
     
     std::vector<Body*> bodies; // list of bodies
   public:
