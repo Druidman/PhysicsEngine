@@ -1,7 +1,7 @@
 
 #pragma once
-#include "vendor/glm/glm.hpp"
-#include "vendor/glm/vec2.hpp"
+#include "../vendor/glm/glm.hpp"
+#include "../vendor/glm/vec2.hpp"
 
 
 struct BodyTransform {
@@ -13,7 +13,7 @@ class Body{
   // currently only rectangular bodies
 
   private:
-    float width, height;
+    const float width, height;
 
     BodyTransform transform;
 
@@ -43,8 +43,8 @@ class Body{
       return this->indices;
     }
 
-    inline glm::vec2 getPosition(){
-      return this->transform.position;
+    inline BodyTransform getTransform(){
+      return this->transform;
     }
 
 

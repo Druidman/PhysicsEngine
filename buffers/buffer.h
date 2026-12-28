@@ -1,16 +1,24 @@
 #pragma once
 #include "bufferBase.h"
-// #include <span>
+#include <span>
 
 template <typename T, GLenum target>
 class Buffer : public BufferBase {
   public:
     Buffer() : BufferBase(target){};
 
-    void setData(std::span<T> data){
+
+    void setData(const T &data){
+      return BufferBase::setData(&data, sizeof(T));
+    };
+    void appendData(const T &data){
+      return BufferBase::appendData(&data, sizeof(T));
+    };
+
+    void setData(const std::span< const T> &data){
       return BufferBase::setData(data.data(), data.size_bytes());
     };
-    void appendData(std::span<T> data){
+    void appendData(const std::span<const T> &data){
       return BufferBase::appendData(data.data(), data.size_bytes());
     };
 };

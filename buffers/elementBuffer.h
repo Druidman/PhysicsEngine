@@ -5,7 +5,7 @@
 
 class ElementBuffer : public Buffer<uint,GL_ELEMENT_ARRAY_BUFFER> {
   public:
-    using Buffer::Buffer;
+    using Buffer<uint,GL_ELEMENT_ARRAY_BUFFER>::Buffer;
 
 };
 #endif

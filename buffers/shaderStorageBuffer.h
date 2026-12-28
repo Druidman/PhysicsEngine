@@ -5,7 +5,7 @@
 template <typename T>
 class ShaderStorageBuffer : public Buffer<T, GL_SHADER_STORAGE_BUFFER>  {
   public:
-    using Buffer::Buffer;
+    using Buffer<T, GL_SHADER_STORAGE_BUFFER>::Buffer;
 
 };
 #endif

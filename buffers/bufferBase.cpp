@@ -41,28 +41,47 @@ void BufferBase::expandBuffer(size_t by){
   if (by == 0){
     return;
   }
-  // 1. make new buffer
-  BufferBase newBuf(GL_COPY_WRITE_BUFFER);
-  newBuf.allocate(buffer_size + by);
 
-  // 2. copy data to it
+  if (buffer_size == 0 || used_size == 0){
+    // no data loss
+    this->allocate(by);
+  }
+  else {
+    // 1. make new buffer
+    BufferBase newBuf(GL_COPY_WRITE_BUFFER);
+    newBuf.allocate(buffer_size);
 
-  GLuint originalType = type;
+    // 2. copy data to it
+
+    GLuint originalType = type;
+    
+    this->changeType(GL_COPY_READ_BUFFER);
+
+    newBuf.bind();
+    this->bind();
+
+    glCopyBufferSubData(GL_COPY_READ_BUFFER, GL_COPY_WRITE_BUFFER, 0, 0, buffer_size);
+
+    glBindBuffer(GL_COPY_WRITE_BUFFER, 0);
+    glBindBuffer(GL_COPY_READ_BUFFER,  0);
+
+    // 3. data is saved so expand the old buf
+    this->allocate(buffer_size + by);
+
+    // 4. copy newBuf data to old one
+    this->changeType(GL_COPY_WRITE_BUFFER);
+    newBuf.changeType(GL_COPY_READ_BUFFER);
+
+    glCopyBufferSubData(GL_COPY_READ_BUFFER, GL_COPY_WRITE_BUFFER, 0, 0, buffer_size);
+
+    glBindBuffer(GL_COPY_WRITE_BUFFER, 0);
+    glBindBuffer(GL_COPY_READ_BUFFER,  0);
+
+    // return to normal type
+    this->changeType(originalType);  
+
+    // new buffer deletes automatically via destructor
+  }
   
-  this->changeType(GL_COPY_READ_BUFFER);
-
-  newBuf.bind();
-  this->bind();
-
-  glCopyBufferSubData(GL_COPY_READ_BUFFER, GL_COPY_WRITE_BUFFER, 0, 0, buffer_size);
-
-  glBindBuffer(GL_COPY_WRITE_BUFFER, 0);
-  glBindBuffer(GL_COPY_READ_BUFFER,  0);
-
-  newBuf.used_size = buffer_size;
-  newBuf.changeType(originalType);
-  
-  // 3. delete old buffer
-  *this = std::move(newBuf);
 
 }
