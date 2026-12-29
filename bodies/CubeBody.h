@@ -7,7 +7,7 @@ class CubeBody : public Body {
     float width;
 
   public:
-    CubeBody(glm::vec3 position, float width) : Body(position), width(width){
+    CubeBody(BodyTransform transform, glm::vec4 color, float width) : Body(transform, color), width(width){
       init();
     }
 

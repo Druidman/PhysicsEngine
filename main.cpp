@@ -64,9 +64,9 @@ int main(){
   {
 
     BodiesRenderer bodiesRenderer = BodiesRenderer();
-    SphereBody body = SphereBody(glm::vec3(0,0,0), 0.75);
+    SphereBody body = SphereBody({glm::vec3(0,0,0),glm::vec3(0,0,0)}, glm::vec4(1.0f,0.0f,0.0f,0.0f), 0.75);
 
-    CubeBody body2 = CubeBody(glm::vec3(0,0,0), 1);
+    CubeBody body2 = CubeBody({glm::vec3(0,0,0),glm::vec3(0,0,0)}, glm::vec4(0.0f,1.0f,0.0f,0.0f), 1);
 
     bodiesRenderer.addBody(&body);
     bodiesRenderer.addBody(&body2);

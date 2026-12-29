@@ -13,6 +13,8 @@ struct BodyTransform {
 class Body{
   protected:
     BodyTransform transform;
+    glm::vec4 color;
+
     BodiesRenderer* renderer = nullptr;
 
     std::vector<float> vertices;
@@ -21,10 +23,7 @@ class Body{
     
     
   protected:
-    Body(glm::vec3 position){
-      transform.position = position;
-      transform.rotation = glm::vec3(0.0f,0.0f,0.0f);
-    }
+    Body(BodyTransform transform, glm::vec4 color) : transform(transform), color(color){}
 
     void init(){
       generateBaseVertices();
@@ -60,6 +59,9 @@ class Body{
       m = glm::rotate(m, this->transform.rotation.z, glm::vec3(0,0,1));
 
       return m;
+    }
+    inline const glm::vec4 getColor(){
+      return this->color;
     }
 
 

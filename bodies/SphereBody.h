@@ -14,8 +14,8 @@ class SphereBody : public Body {
     uint stacks;  // layers from top pole to bottom pole
 
   public:
-    SphereBody(glm::vec3 position, float radius, uint sectors = 32, uint stacks = 16)
-      : Body(position), radius(radius), sectors(std::max(sectors, 3u)), stacks(std::max(stacks, 2u)){
+    SphereBody(BodyTransform transform, glm::vec4 color, float radius, uint sectors = 32, uint stacks = 16)
+      : Body(transform, color), radius(radius), sectors(std::max(sectors, 3u)), stacks(std::max(stacks, 2u)){
       init();
     }
 

@@ -24,6 +24,11 @@ struct BodyBuffersSectionProperties {
   BufferSectionProperties ibo_details;
   BufferSectionProperties ssbo_details;
 };
+
+struct ShaderStorageBufferData {
+  glm::mat4 obj_transform;
+  glm::vec4 obj_color;
+};
 class BodiesRenderer {
   private:
     ArrayBuffer<float> vbo = ArrayBuffer<float>(); // for object base vertices
@@ -32,7 +37,7 @@ class BodiesRenderer {
     VertexArray<float> vao = VertexArray(ebo, vbo);
     
     DrawIndirectBuffer ibo = DrawIndirectBuffer(); // gl_DrawId for each object (set of indices)
-    ShaderStorageBuffer<glm::mat4> ssbo = ShaderStorageBuffer<glm::mat4>(0); // for object transform, rotation
+    ShaderStorageBuffer<ShaderStorageBufferData> ssbo = ShaderStorageBuffer<ShaderStorageBufferData>(0); // for object transform, rotation
     
     
     std::unordered_map<Body*, BodyBuffersSectionProperties> bodies;

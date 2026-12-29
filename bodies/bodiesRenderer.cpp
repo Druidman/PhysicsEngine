@@ -8,7 +8,7 @@ void BodiesRenderer::updateBodyTransform(Body* body){
     std::cout << "Attempting to update body transform while not added to the renderer\n";
   };
   
-  this->ssbo.updateData(this->bodies[body].ssbo_details.start, body->getTransformMatrix());
+  this->ssbo.updateData(this->bodies[body].ssbo_details.start, {body->getTransformMatrix(), body->getColor()});
 }
 
 void BodiesRenderer::addBody(Body* body){
@@ -23,6 +23,7 @@ void BodiesRenderer::addBody(Body* body){
   const std::vector<float> &vertices = body->getVertices();
   const std::vector<uint> &indices = body->getIndices();
   const glm::mat4 &transform = body->getTransformMatrix();
+  const glm::vec4 &color = body->getColor();
 
   size_t vbo_section_start = vbo.appendData(vertices);
   size_t ebo_section_start = ebo.appendData(indices);
@@ -40,7 +41,7 @@ void BodiesRenderer::addBody(Body* body){
   };
 
   size_t ibo_section_start = ibo.appendData(cmd);
-  size_t ssbo_section_start = ssbo.appendData(transform);
+  size_t ssbo_section_start = ssbo.appendData({transform, color});
 
   BodyBuffersSectionProperties sections = {
      {vbo_section_start, vertices.size() * sizeof(float)},
