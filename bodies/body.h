@@ -11,34 +11,30 @@ struct BodyTransform {
 };
 
 class Body{
-  // currently only rectangular bodies
-
-  private:
-    const float width, height;
-
+  protected:
     BodyTransform transform;
-
-
     BodiesRenderer* renderer;
 
-    // vertices
-    // 4 vertices
     std::vector<float> vertices;
-    std::vector<uint> indices = {
-      0,3,2, // first triangle
-      0,1,3  // second triangle
-    };
+    std::vector<uint> indices;
     
     
     
-  public:
-    Body(glm::vec3 position, float width, float height) : width(width), height(height) {
+  protected:
+    Body(glm::vec3 position){
       transform.position = position;
       transform.rotation = glm::vec3(0.0f,0.0f,0.0f);
-      this->vertices = generateBaseVertices();
-      
     }
 
+    void init(){
+      generateBaseVertices();
+      generateBaseIndices();
+    }
+
+    virtual void generateBaseVertices() = 0;
+    virtual void generateBaseIndices() = 0;
+
+  public:
     inline void assignRenderer(BodiesRenderer* p_renderer){
       this->renderer = p_renderer;
     }
@@ -88,7 +84,6 @@ class Body{
     }
   
   private:
-    std::vector<float> generateBaseVertices();
     void updateRendererTransformState();
     
 };

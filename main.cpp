@@ -15,7 +15,7 @@
 #include "buffers/elementBuffer.h"
 #include "shaders/shaderProgram.h"
 #include "bodies/bodiesRenderer.h"
-#include "bodies/body.h"
+#include "bodies/CubeBody.h"
 
 
 
@@ -63,9 +63,9 @@ int main(){
   {
 
     BodiesRenderer bodiesRenderer = BodiesRenderer();
-    Body body = Body(glm::vec3(0,0,0), 1, 1);
+    CubeBody body = CubeBody(glm::vec3(0,0,0), 1);
 
-    Body body2 = Body(glm::vec3(0,0,0), 2, 1);
+    CubeBody body2 = CubeBody(glm::vec3(0,0,0), 2);
 
     bodiesRenderer.addBody(&body);
     bodiesRenderer.addBody(&body2);

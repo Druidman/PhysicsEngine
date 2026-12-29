@@ -31,14 +31,11 @@ void BodiesRenderer::addBody(Body* body){
   // ADD BODY PROPERTIES TO SSBO
   
   DrawElementsIndirectCommand cmd = {
-    // (uint)indices.size(),
-    6,
+    (uint)indices.size(),
     1,
     // using current size we mark the end of current
     (uint)(ebo_section_start / sizeof(uint)),
     (int)(vbo_section_start / (sizeof(float) * 3)),
-    // (uint)(this->bodies.size() * 6),
-    // (int)(this->bodies.size() * 4),
     0
   };
 
