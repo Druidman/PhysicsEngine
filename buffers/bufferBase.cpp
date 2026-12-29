@@ -47,38 +47,50 @@ void BufferBase::expandBuffer(size_t by){
     this->allocate(by);
   }
   else {
-    // 1. make new buffer
-    BufferBase newBuf(GL_COPY_WRITE_BUFFER);
-    newBuf.allocate(buffer_size);
-
-    // 2. copy data to it
-
+    // save buffer states
+    size_t originalUsedSize = used_size;
+    size_t originalBufferSize = buffer_size;
     GLuint originalType = type;
+
+    // log
+    // std::cout << "need expansion by: " << by << '\n';
     
+    // 1. make new buffer
+    BufferBase tempBuf(GL_COPY_WRITE_BUFFER);
+    tempBuf.allocate(buffer_size);
+    
+    // 2. copy data to it
     this->changeType(GL_COPY_READ_BUFFER);
+    // tempBuf is already a write buffer
 
-    newBuf.bind();
+    tempBuf.bind();
     this->bind();
-
     glCopyBufferSubData(GL_COPY_READ_BUFFER, GL_COPY_WRITE_BUFFER, 0, 0, buffer_size);
-
     glBindBuffer(GL_COPY_WRITE_BUFFER, 0);
     glBindBuffer(GL_COPY_READ_BUFFER,  0);
 
+
+    
     // 3. data is saved so expand the old buf
+    // std::cout << "Need to allocate: " << buffer_size + by << '\n';
     this->allocate(buffer_size + by);
+    // std::cout << "Size after allocation: " << buffer_size << '\n';
+    
 
-    // 4. copy newBuf data to old one
+
+    // 4. copy data from temp buffer 
     this->changeType(GL_COPY_WRITE_BUFFER);
-    newBuf.changeType(GL_COPY_READ_BUFFER);
+    tempBuf.changeType(GL_COPY_READ_BUFFER);
 
-    glCopyBufferSubData(GL_COPY_READ_BUFFER, GL_COPY_WRITE_BUFFER, 0, 0, buffer_size);
-
+    this->bind();
+    tempBuf.bind();
+    glCopyBufferSubData(GL_COPY_READ_BUFFER, GL_COPY_WRITE_BUFFER, 0, 0, originalBufferSize);
     glBindBuffer(GL_COPY_WRITE_BUFFER, 0);
     glBindBuffer(GL_COPY_READ_BUFFER,  0);
 
-    // return to normal type
+    // return to original state with changes
     this->changeType(originalType);  
+    this->used_size = originalUsedSize; // got reset during new allocation
 
     // new buffer deletes automatically via destructor
   }
