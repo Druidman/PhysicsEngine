@@ -8,17 +8,26 @@ class Buffer : public BufferBase {
     Buffer() : BufferBase(target){};
 
 
-    void setData(const T &data){
+    void setData(const T data){
       return BufferBase::setData(&data, sizeof(T));
     };
-    void appendData(const T &data){
+
+    void updateData(size_t start, const T data){
+      return BufferBase::updateData(start, sizeof(T), &data);
+    };
+
+    size_t appendData(const T data){
       return BufferBase::appendData(&data, sizeof(T));
     };
 
-    void setData(const std::span< const T> &data){
+    void setData(std::span<const T> data){
       return BufferBase::setData(data.data(), data.size_bytes());
     };
-    void appendData(const std::span<const T> &data){
+    size_t appendData(std::span<const T> data){
       return BufferBase::appendData(data.data(), data.size_bytes());
     };
+
+    void updateData(size_t start, std::span<const T> data){
+      return BufferBase::updateData(start, data.size_bytes(), data.data());
+    }
 };

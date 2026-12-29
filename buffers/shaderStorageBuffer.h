@@ -5,7 +5,12 @@
 template <typename T>
 class ShaderStorageBuffer : public Buffer<T, GL_SHADER_STORAGE_BUFFER>  {
   public:
-    using Buffer<T, GL_SHADER_STORAGE_BUFFER>::Buffer;
+    // using Buffer<T, GL_SHADER_STORAGE_BUFFER>::Buffer;
+
+    ShaderStorageBuffer(uint binding) : Buffer<T, GL_SHADER_STORAGE_BUFFER>(){
+      
+      glBindBufferBase(GL_SHADER_STORAGE_BUFFER, binding, this->id());
+    }
 
 };
 #endif

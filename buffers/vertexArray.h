@@ -12,7 +12,7 @@ class VertexArray{
     ArrayBuffer<T> &vbo;
     
   public: 
-    VertexArray(ElementBuffer &ebo, ArrayBuffer<T> &vbo) : vbo(vbo), ebo(ebo){
+    VertexArray(ElementBuffer &ebo, ArrayBuffer<T> &vbo) : ebo(ebo), vbo(vbo){
       glGenVertexArrays(1, &binding); 
       bind();
       ebo.bind();
@@ -26,8 +26,9 @@ class VertexArray{
     void setVetrexAttribPointer(GLuint type, uint index, uint count, size_t stride, size_t offset){
       bind();
       vbo.bind();
-      glVertexAttribPointer(index, count, type, GL_FALSE, stride, &offset);
+      glVertexAttribPointer(index, count, type, GL_FALSE, stride, (void*)offset);
       glEnableVertexAttribArray(index); 
+      
     }
 
   

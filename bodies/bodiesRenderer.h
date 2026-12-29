@@ -4,24 +4,38 @@
 #include "../buffers/drawIndirectBuffer.h"
 #include "../buffers/shaderStorageBuffer.h"
 #include "../buffers/vertexArray.h"
-#include "./body.h"
 
 
+#include <unordered_map>
 #include <vector>
+#include "body.h"
 // this one needs to handle:
 // - BodyVerticiesBuffer
 // - BodyTransformBuffer
+
+
+struct BufferSectionProperties {
+  size_t start;
+  size_t size;
+};
+struct BodyBuffersSectionProperties {
+  BufferSectionProperties vbo_details;
+  BufferSectionProperties ebo_details;
+  BufferSectionProperties ibo_details;
+  BufferSectionProperties ssbo_details;
+};
 class BodiesRenderer {
   private:
-
     ArrayBuffer<float> vbo = ArrayBuffer<float>(); // for object base vertices
     ElementBuffer ebo = ElementBuffer(); // in what order to draw vertices
-    VertexArray<float> vao = VertexArray<float>(ebo, vbo);
+    
+    VertexArray<float> vao = VertexArray(ebo, vbo);
     
     DrawIndirectBuffer ibo = DrawIndirectBuffer(); // gl_DrawId for each object (set of indices)
-    ShaderStorageBuffer<BodyTransform> ssbo = ShaderStorageBuffer<BodyTransform>(); // for object transform, rotation
+    ShaderStorageBuffer<glm::mat4> ssbo = ShaderStorageBuffer<glm::mat4>(0); // for object transform, rotation
     
-    std::vector<Body*> bodies; // list of bodies
+    
+    std::unordered_map<Body*, BodyBuffersSectionProperties> bodies;
   public:
     BodiesRenderer(){
       // fix all of these hardcoded stuff
@@ -29,7 +43,9 @@ class BodiesRenderer {
     }
 
     // should add a already exists check
-    void addBody(Body &body);
+    void addBody(Body* body);
+
+    void updateBodyTransform(Body* body);
 
     void draw(){
       vao.bind();

@@ -22,9 +22,9 @@
 
 
 
-void framebuffer_size_callback(GLFWwindow* window, int width, int height)
+void framebuffer_size_callback(GLFWwindow*, int width, int height)
 {
-  
+  std::cout << "WIDTH: " << width << " HEIGHT: " << height << '\n';
   glViewport(0, 0, width, height );
 }  
 
@@ -58,9 +58,6 @@ int main(){
       return -1;
   }    
 
-
-  glViewport(0, 0, 1920, 1080);
-
   glfwSetFramebufferSizeCallback(window, framebuffer_size_callback);  
   
   {
@@ -70,8 +67,8 @@ int main(){
 
     Body body2 = Body(glm::vec3(0,0,0), 2, 1);
 
-    bodiesRenderer.addBody(body);
-    bodiesRenderer.addBody(body2);
+    bodiesRenderer.addBody(&body);
+    bodiesRenderer.addBody(&body2);
 
     // SHADERS
     ShaderProgram shaderProgram("shaders/vertex.glsl", "shaders/fragment.glsl");
@@ -91,7 +88,8 @@ int main(){
       delta = currentTime - lastTime;
       lastTime = currentTime;
 
-
+      std::cout << "FPS: " << (1 / delta) << '\n';
+      body2.rotateBy(glm::vec3(0, glm::radians(20*delta), 0));
       // rendering
       processInput(window);
   

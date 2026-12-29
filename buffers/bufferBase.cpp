@@ -1,6 +1,29 @@
 #include "bufferBase.h"
+
 #include <iostream>
 #include "../vendor/glad/glad.h"
+
+
+
+void BufferBase::updateData(size_t start, size_t size, const void* data){
+  if (start > buffer_size){
+    std::cout << "Buffer update start pos overflow" << std::endl;
+    exit(0);
+  }
+  if (start + size > buffer_size){
+    // needs to expand
+    this->expandBuffer(start + size - buffer_size);
+  }
+
+  bind();
+  glBufferSubData(type, start, size, data);
+
+  if (start+size > used_size){
+    used_size = start+size;
+  }
+  
+  // done
+}
 void BufferBase::allocate(size_t size){
   
   if (size == 0){
@@ -17,16 +40,10 @@ void BufferBase::allocate(size_t size){
     
 }
 
-void BufferBase::appendData(const void* data, size_t size) {
-  // checks
-  if (size + used_size > buffer_size){
-    // need to grow
-    this->expandBuffer(size + used_size - buffer_size);
-  };
-  bind();
-  glBufferSubData(type, used_size, size, data);
-
-  used_size += size;
+size_t BufferBase::appendData(const void* data, size_t size) {
+  size_t start = used_size;
+  updateData(start, size, data);
+  return start;
 }
 
 void BufferBase::setData(const void* data, size_t size) {

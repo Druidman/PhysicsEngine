@@ -73,7 +73,8 @@ class BufferBase {
   protected:
     
     void setData(const void* data, size_t size);
-    void appendData(const void* data, size_t size);
+    size_t appendData(const void* data, size_t size);
+    void updateData(size_t start, size_t size, const void* data);
 
 
 };
