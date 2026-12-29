@@ -13,21 +13,29 @@ class CubeBody : public Body {
 
   protected:
     virtual void generateBaseVertices() override {
-      glm::vec2 topLeft = glm::vec2(-width/2.0f, width/2.0f);
-      glm::vec2 topRight = glm::vec2(width/2.0f, width/2.0f);
-      glm::vec2 bottomLeft = glm::vec2(-width/2.0f, -width/2.0f);
-      glm::vec2 bottomRight = glm::vec2(width/2.0f, -width/2.0f);
+      const float h = width / 2.0f;
       this->vertices = {
-        // no color info no nothin duuuh
-        topLeft[0], topLeft[1], 0.0f, //0
-        topRight[0], topRight[1], 0.0f, //1
-        bottomLeft[0], bottomLeft[1], 0.0f, //2
-        bottomRight[0], bottomRight[1], 0.0f //3
+        // front face (+z)
+        -h,  h,  h, //0 top left
+         h,  h,  h, //1 top right
+        -h, -h,  h, //2 bottom left
+         h, -h,  h, //3 bottom right
+        // back face (-z)
+        -h,  h, -h, //4 top left
+         h,  h, -h, //5 top right
+        -h, -h, -h, //6 bottom left
+         h, -h, -h  //7 bottom right
       };
     };
     virtual void generateBaseIndices() override {
+      // counter-clockwise when viewed from outside the cube
       this->indices = {
-      0,3,2, // first triangle
-      0,1,3  // second triangle
-    };};
+        2,3,1,  2,1,0, // front
+        7,6,4,  7,4,5, // back
+        6,2,0,  6,0,4, // left
+        3,7,5,  3,5,1, // right
+        0,1,5,  0,5,4, // top
+        6,7,3,  6,3,2  // bottom
+      };
+    };
 };

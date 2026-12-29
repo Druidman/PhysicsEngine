@@ -13,7 +13,7 @@ struct BodyTransform {
 class Body{
   protected:
     BodyTransform transform;
-    BodiesRenderer* renderer;
+    BodiesRenderer* renderer = nullptr;
 
     std::vector<float> vertices;
     std::vector<uint> indices;

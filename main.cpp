@@ -16,6 +16,7 @@
 #include "shaders/shaderProgram.h"
 #include "bodies/bodiesRenderer.h"
 #include "bodies/CubeBody.h"
+#include "bodies/SphereBody.h"
 
 
 
@@ -63,9 +64,9 @@ int main(){
   {
 
     BodiesRenderer bodiesRenderer = BodiesRenderer();
-    CubeBody body = CubeBody(glm::vec3(0,0,0), 1);
+    SphereBody body = SphereBody(glm::vec3(0,0,0), 0.75);
 
-    CubeBody body2 = CubeBody(glm::vec3(0,0,0), 2);
+    CubeBody body2 = CubeBody(glm::vec3(0,0,0), 1);
 
     bodiesRenderer.addBody(&body);
     bodiesRenderer.addBody(&body2);
@@ -89,7 +90,8 @@ int main(){
       lastTime = currentTime;
 
       std::cout << "FPS: " << (1 / delta) << '\n';
-      body2.rotateBy(glm::vec3(0, glm::radians(20*delta), 0));
+      body2.rotateBy(glm::vec3(glm::radians(20*delta), glm::radians(20*delta), 0));
+      body.rotateBy(glm::vec3(glm::radians(-20*delta), 0, glm::radians(20*delta)));
       // rendering
       processInput(window);
   
