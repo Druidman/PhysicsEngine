@@ -9,10 +9,14 @@ struct ObjectTransform {
 layout (binding = 0, std430) readonly buffer transform_ssbo {
     ObjectTransform objects[];
 };
+
+uniform mat4 view;
+uniform mat4 projection;
+
 out vec4 o_Color;
 
 void main()
 {
-    gl_Position = objects[gl_DrawID].transform * vec4(aPos, 1.0);
+    gl_Position = projection * view * objects[gl_DrawID].transform * vec4(aPos, 1.0);
     o_Color = objects[gl_DrawID].color;
 };

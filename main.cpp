@@ -17,7 +17,7 @@
 #include "bodies/bodiesRenderer.h"
 #include "bodies/CubeBody.h"
 #include "bodies/SphereBody.h"
-
+#include "camera/camera.h"
 
 
 
@@ -71,14 +71,19 @@ int main(){
     bodiesRenderer.addBody(&body);
     bodiesRenderer.addBody(&body2);
 
+    Camera camera = Camera(glm::vec3(3.0f, 0.0f, 0.0f));
+
+    camera.setTarget(glm::vec3(0.0f, 0.0f, 0.0f));
+    
     // SHADERS
     ShaderProgram shaderProgram("shaders/vertex.glsl", "shaders/fragment.glsl");
     
 
     glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
 
+    GLint viewLoc = shaderProgram.getUniformLocation("view");
+    GLint projLoc = shaderProgram.getUniformLocation("projection");
     
-
     double lastTime = glfwGetTime();
     double currentTime = glfwGetTime();
     double delta = lastTime - currentTime;
@@ -101,7 +106,14 @@ int main(){
       // drawing using first vao
       // shaders
       shaderProgram.use();
+      
+      glUniformMatrix4fv(viewLoc, 1, GL_FALSE, glm::value_ptr(camera.getView()));
 
+      int width, height;
+      glfwGetFramebufferSize(window, &width, &height);
+      if (height > 0) { 
+        glUniformMatrix4fv(projLoc, 1, GL_FALSE, glm::value_ptr(camera.getProjection((float)width / height)));
+      }
 
       bodiesRenderer.draw();
 
